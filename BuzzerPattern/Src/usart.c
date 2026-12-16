@@ -6,7 +6,8 @@
 #define USART1_TX_PIN        GPIO_Pin_9
 #define USART1_RX_PIN        GPIO_Pin_10
 
-/* 串口模块自身不需要缓冲：收到即回显。如需缓存再自行加环形队列。 */
+/* static 变量：中断里暂存收到的命令字符，主循环用 USART1_GetCmd() 原子取走 */
+static volatile uint8_t s_cmd = USART_CMD_NONE;
 
 void USART1_Init(void)
 {
@@ -76,5 +77,23 @@ void USART1_IRQHandler(void)
         uint8_t data = (uint8_t)USART_ReceiveData(USART1);  /* 读 DR 同时清 RXNE 标志 */
 
         USART1_SendByte(data);                              /* 原样回显 */
+
+        /* 只接受 '0'~'4' 命令，存到 static 变量交给主循环处理 */
+        if ((data >= '0') && (data <= '4'))
+        {
+            s_cmd = data;
+        }
     }
+}
+
+uint8_t USART1_GetCmd(void)
+{
+    uint8_t cmd;
+
+    __disable_irq();
+    cmd   = s_cmd;
+    s_cmd = USART_CMD_NONE;   /* 取走后清零，避免重复执行 */
+    __enable_irq();
+
+    return cmd;
 }
