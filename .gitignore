@@ -8,6 +8,7 @@ Listing/
 *.uvgui.*
 *.uvguix.*
 !Project/RVMDK（uv4）/iSO-STM32.uvguix.武星
+!Project/RVMDK（uv4）/iSO-STM32.uvguix.Administrator
 *.uvproj.saved_uv4
 *.bak
 
@@ -48,10 +49,6 @@ keilkill.bat
 # Temporary files
 *.tmp
 *.temp
-
-# Personal / scratch text files
-test.txt
-YHR.txt
 
 # Duplicate backup source files
 User/sos.c
