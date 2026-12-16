@@ -53,6 +53,9 @@ test.txt
 YHR.txt
 wxxy666.txt
 
+# Duplicate backup source files
+User/sos.c
+
 # IDE specific files
 .idea/
 .vscode/
