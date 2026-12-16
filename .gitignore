@@ -8,6 +8,7 @@ Listing/
 *.uvgui.*
 *.uvguix.*
 !Project/RVMDK（uv4）/iSO-STM32.uvguix.Administrator
+!Project/RVMDK（uv4）/iSO-STM32.uvprojx
 *.uvproj.saved_uv4
 *.bak
 

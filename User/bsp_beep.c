@@ -1,25 +1,42 @@
 #include "bsp_beep.h"
 
-/**
-  * @brief  初始化蜂鸣器 GPIO
-  * @note   PC0（霸道）和 PA8（指南者）都配置为推挽输出，上电默认静音。
-  *         同时驱动两个引脚，兼容两种板子。
-  */
-void BEEP_GPIO_Config(void)
+void BEEP_Init(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure;
 
-    /* PA8 推挽输出 */
-    RCC_APB2PeriphClockCmd(BEEP_CLK_A, ENABLE);
-    GPIO_InitStructure.GPIO_Pin   = BEEP_PIN_A;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    /* 打开蜂鸣器所在 GPIO 的时钟 */
+    RCC_APB2PeriphClockCmd(BEEP_GPIO_CLK, ENABLE);
+
+    GPIO_InitStructure.GPIO_Pin   = BEEP_GPIO_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;   /* 推挽输出 */
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-    GPIO_Init(BEEP_PORT_A, &GPIO_InitStructure);
+    GPIO_Init(BEEP_GPIO_PORT, &GPIO_InitStructure);
 
-    /* PC0 推挽输出 */
-    RCC_APB2PeriphClockCmd(BEEP_CLK_C, ENABLE);
-    GPIO_InitStructure.GPIO_Pin   = BEEP_PIN_C;
-    GPIO_Init(BEEP_PORT_C, &GPIO_InitStructure);
+    /* 上电默认关闭蜂鸣器 */
+    BEEP_Off();
+}
 
-    BEEP_ALL_OFF();                 /* 上电默认静音 */
+void BEEP_On(void)
+{
+    BEEP_ON();
+}
+
+void BEEP_Off(void)
+{
+    BEEP_OFF();
+}
+
+/**
+ * @brief  按物理电平翻转蜂鸣器（与有效电平配置无关）
+ */
+void BEEP_Toggle(void)
+{
+    if (GPIO_ReadOutputDataBit(BEEP_GPIO_PORT, BEEP_GPIO_PIN) == Bit_SET)
+    {
+        GPIO_ResetBits(BEEP_GPIO_PORT, BEEP_GPIO_PIN);
+    }
+    else
+    {
+        GPIO_SetBits(BEEP_GPIO_PORT, BEEP_GPIO_PIN);
+    }
 }

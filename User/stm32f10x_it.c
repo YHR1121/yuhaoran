@@ -109,9 +109,9 @@ void UsageFault_Handler(void)
   * @param  None
   * @retval None
   */
-void SVC_Handler(void)
+/* FreeRTOS port.c 提供: void SVC_Handler(void)
 {
-}
+} */
 
 /**
   * @brief  This function handles Debug Monitor exception.
@@ -127,24 +127,16 @@ void DebugMon_Handler(void)
   * @param  None
   * @retval None
   */
-void PendSV_Handler(void)
+/* FreeRTOS port.c 提供: void PendSV_Handler(void)
 {
-}
+} */
 
 /**
   * @brief  This function handles SysTick Handler.
   * @param  None
   * @retval None
   */
-void SysTick_Handler(void)
-{
-
-}
-
-
-/******************************************************************************/
-/*                 STM32F10x Peripherals Interrupt Handlers                   */
-/*  Add here the Interrupt Handler for the used peripheral(s) (PPP), for the  */
+/* SysTick_Handler 由 FreeRTOS port.c 提供（xPortSysTickHandler），此处不重复定义 */
 /*  available peripheral interrupt handler's name please refer to the startup */
 /*  file (startup_stm32f10x_xx.s).                                            */
 /******************************************************************************/

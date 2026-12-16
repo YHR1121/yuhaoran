@@ -1,48 +1,34 @@
 #include "bsp_delay.h"
 
 /**
-  * @brief  毫秒延时（SysTick 轮询方式，不占用中断）
-  * @param  ms 延时毫秒数
-  * @note   时钟源为 HCLK，重装值由 SystemCoreClock 自动计算，
-  *         与主频和编译优化等级无关，时长准确。
-  */
-void Delay_ms(uint32_t ms)
+ * @brief  使能 DWT 周期计数器（不占用 SysTick，SysTick 归 FreeRTOS 用）
+ */
+void Delay_Init(void)
 {
-    uint32_t reload = SystemCoreClock / 1000U - 1U;   /* 1 ms 重装值 */
-
-    SysTick->CTRL &= ~SysTick_CTRL_ENABLE_Msk;        /* 先关闭计数器 */
-    SysTick->LOAD  = reload;
-    SysTick->VAL   = 0U;
-    /* 时钟源 = HCLK，使能计数器，不开启中断 */
-    SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
-
-    while (ms--)
-    {
-        /* 计数到 0 时 COUNTFLAG 置位；读 CTRL 会自动清零 */
-        while ((SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk) == 0U)
-        {
-        }
-    }
-
-    SysTick->CTRL &= ~SysTick_CTRL_ENABLE_Msk;        /* 关闭计数器 */
+    CoreDebug->DEMCR |= (1UL << 24);   /* TRCENA */
+    DWT->CYCCNT = 0U;
+    DWT->CTRL   |= (1UL << 0);         /* CYCCNTENA */
 }
 
 /**
-  * @brief  微秒延时（SysTick 轮询方式）
-  * @param  us 延时的微秒数
-  */
+ * @brief  微秒延时（基于 DWT，精度高，关中断也能计时）
+ */
 void Delay_us(uint32_t us)
 {
-    uint32_t ticks = (SystemCoreClock / 1000000U) * us - 1U;
-
-    SysTick->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
-    SysTick->LOAD  = ticks;
-    SysTick->VAL   = 0U;
-    SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
-
-    while ((SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk) == 0U)
+    uint32_t ticks = us * (SystemCoreClock / 1000000U);
+    uint32_t start = DWT->CYCCNT;
+    while ((DWT->CYCCNT - start) < ticks)
     {
     }
+}
 
-    SysTick->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
+/**
+ * @brief  毫秒延时（纯循环，不依赖 SysTick 中断计数）
+ */
+void Delay_ms(uint32_t ms)
+{
+    while (ms--)
+    {
+        Delay_us(1000U);
+    }
 }
