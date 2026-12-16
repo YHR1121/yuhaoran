@@ -6,6 +6,7 @@ Listing/
 *.uvopt
 *.uvprojx
 *.uvgui.*
+*.uvguix.*
 *.uvproj.saved_uv4
 *.bak
 
@@ -46,6 +47,11 @@ keilkill.bat
 # Temporary files
 *.tmp
 *.temp
+
+# Personal / scratch text files
+test.txt
+YHR.txt
+wxxy666.txt
 
 # IDE specific files
 .idea/
